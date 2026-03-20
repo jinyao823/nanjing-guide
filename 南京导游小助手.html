@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的南京：云端导游小助手 🐣</title>
+    <base id="base-tag">
+    <script>
+        // 自动设置基础路径，支持直接双击打开和服务器访问
+        (function() {
+            const base = document.getElementById('base-tag');
+            const path = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+            base.href = path;
+        })();
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            /* 江南水乡风格背景 */
+            background: 
+                linear-gradient(180deg, rgba(135,206,235,0.3) 0%, rgba(255,255,255,0.8) 50%, rgba(144,238,144,0.3) 100%),
+                linear-gradient(to bottom, #e0f7fa 0%, #fff8e7 50%, #e8f5e9 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 江南水乡装饰 - 淡雅的莲花 */
+        body::before {
+            content: "🪷";
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            font-size: 60px;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+        body::after {
+            content: "🪷";
+            position: fixed;
+            bottom: 15%;
+            right: 8%;
+            font-size: 50px;
+            opacity: 0.25;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 开始界面 - 江南园林风格 */
+        #start-screen {
+            text-align: center;
+            /* 宣纸质感 + 园林窗花 */
+            background: 
+                linear-gradient(135deg, rgba(255,248,231,0.95) 0%, rgba(245,240,220,0.95) 100%);
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.15),
+                inset 0 0 60px rgba(139,69,19,0.03);
+            border: 3px solid rgba(139,69,19,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 装饰边框 - 传统花边 */
+        #start-screen::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid rgba(139,69,19,0.1);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        
+        /* 四个角装饰 */
+        .corner {
+            position: absolute;
+            font-size: 30px;
+            color: rgba(139,69,19,0.2);
+        }
+        .corner-tl { top: 20px; left: 25px; }
+        .corner-tr { top: 20px; right: 25px; }
+        .corner-bl { bottom: 20px; left: 25px; }
+        .corner-br { bottom: 20px; right: 25px; }
+        
+        h1 { 
+            color: #8B4513; 
+            font-size: 2.8em; 
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(139,69,19,0.1);
+            letter-spacing: 4px;
+        }
+        
+        .subtitle {
+            color: #a0522d;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        
+        .guide-emoji { 
+            font-size: 100px; 
+            margin: 15px 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .welcome-text {
+            color: #5d4037;
+            font-size: 1.3em;
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+        
+        .weather { 
+            color: #1976D2; 
+            font-size: 1.2em; 
+            margin: 15px 0;
+            display: inline-block;
+            background: rgba(25,118,210,0.1);
+            padding: 8px 25px;
+            border-radius: 25px;
+        }
+        
+        .tip { 
+            color: #FF8F00; 
+            font-size: 1em;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .progress { 
+            color: #388E3C; 
+            font-size: 1.3em; 
+            margin: 20px 0;
+            font-weight: bold;
+            background: linear-gradient(90deg, rgba(56,142,60,0.1), rgba(56,142,60,0.2));
+            padding: 12px 30px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #66BB6A 0%, #43A047 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 15px 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(67,160,71,0.3);
+            font-weight: bold;
+        }
+        
+        button:hover { 
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(67,160,71,0.4);
+        }
+        
+        button.start-btn {
+            background: linear-gradient(135deg, #FF7043 0%, #E64A19 100%);
+            box-shadow: 0 5px 20px rgba(230,74,25,0.3);
+        }
+        
+        button.start-btn:hover {
+            box-shadow: 0 8px 25px rgba(230,74,25,0.4);
+        }
+        
+        /* 音乐控制按钮 */
+        #music-btn {
+            background: linear-gradient(135deg, #AB47BC 0%, #8E24AA 100%);
+            box-shadow: 0 5px 20px rgba(142,36,170,0.3);
+            padding: 12px 30px;
+            font-size: 1.1em;
+        }
+        
+        #music-btn:hover {
+            box-shadow: 0 8px 25px rgba(142,36,170,0.4);
+        }
+        
+        /* 地图界面 */
+        #map-screen { display: none; }
+        .map-title { 
+            color: #5d4037; 
+            text-align: center; 
+            font-size: 2.2em; 
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(139,69,19,0.1);
+        }
+        
+        .spots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        
+        .spot-btn {
+            background: linear-gradient(145deg, #fff8e1 0%, #ffecb3 100%);
+            border: 2px solid rgba(139,69,19,0.15);
+            padding: 25px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139,69,19,0.1);
+        }
+        
+        .spot-btn:hover { 
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 8px 25px rgba(139,69,19,0.2);
+        }
+        
+        .spot-btn.visited { 
+            background: linear-gradient(145deg, #C8E6C9 0%, #A5D6A7 100%);
+            border-color: #4CAF50;
+        }
+        
+        .spot-emoji { font-size: 45px; }
+        .spot-name { 
+            font-size: 1.15em; 
+            color: #5d4037; 
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        /* 景点详情 */
+        #spot-screen { display: none; }
+        .spot-detail {
+            background: linear-gradient(145deg, #fff8e1 0%, #fffde7 100%);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 15px 50px rgba(139,69,19,0.15);
+            border: 2px solid rgba(139,69,19,0.1);
+        }
+        
+        .spot-img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .spot-title { 
+            color: #8B4513; 
+            font-size: 2.2em; 
+            margin: 20px 0; 
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .guide-box {
+            background: linear-gradient(145deg, #fff3e0 0%, #ffe0b2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #FF9800;
+            box-shadow: 0 4px 15px rgba(255,152,0,0.1);
+        }
+        
+        .guide-label { 
+            color: #E65100; 
+            font-weight: bold; 
+            font-size: 1.2em; 
+        }
+        
+        .guide-text { 
+            color: #5d4037; 
+            margin-top: 12px; 
+            line-height: 2; 
+            font-size: 1.05em;
+        }
+        
+        .replay-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            font-size: 0.95em;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 12px;
+            box-shadow: 0 3px 10px rgba(56,142,60,0.3);
+        }
+        
+        .replay-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(56,142,60,0.4);
+        }
+        
+        .question-box { 
+            margin-top: 25px; 
+            text-align: center;
+            background: rgba(255,255,255,0.5);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .question { 
+            color: #5d4037; 
+            font-size: 1.25em; 
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+        
+        .options { 
+            display: flex; 
+            justify-content: center; 
+            gap: 12px; 
+            flex-wrap: wrap; 
+        }
+        
+        .option {
+            background: linear-gradient(145deg, #E3F2FD 0%, #BBDEFB 100%);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1565C0;
+            font-weight: 500;
+        }
+        
+        .option:hover { 
+            background: linear-gradient(145deg, #42A5F5 0%, #1976D2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .back-btn { 
+            background: linear-gradient(135deg, #78909C 0%, #546E7A 100%);
+            box-shadow: 0 4px 15px rgba(84,110,122,0.3);
+        }
+        
+        /* 奖章 */
+        #medal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .medal-box {
+            background: linear-gradient(145deg, #FFF8E1 0%, #FFECB3 50%, #FFD54F 100%);
+            padding: 60px 50px;
+            border-radius: 40px;
+            text-align: center;
+            animation: pop 0.6s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 4px solid #FFD700;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0) rotate(-10deg); }
+            70% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        
+        .medal-emoji { font-size: 100px; margin-bottom: 20px; }
+        .medal-title { 
+            color: #E65100; 
+            font-size: 2.8em; 
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .medal-text { 
+            color: #8B4513; 
+            font-size: 1.8em; 
+            margin: 20px 0;
+        }
+        
+        .medal-desc {
+            color: #5d4037;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐播放器 - 自动播放 -->
+    <audio id="bg-music" preload="auto">
+        <source id="bg-music-src" src="music/茉莉花.mp3" type="audio/mpeg">
+    </audio>
+    <!-- 景点解说语音播放器 -->
+    <audio id="voice-audio" preload="auto"></audio>
+    <script>
+        // 获取当前文件的基础路径
+        var basePath = '';
+        (function() {
+            var path = window.location.href;
+            path = path.substring(0, path.lastIndexOf('/') + 1);
+            basePath = path;
+        })();
+        
+        // 获取资源完整路径
+        function getPath(relativePath) {
+            return basePath + relativePath;
+        }
+        
+        // 页面加载后尝试自动播放音乐
+        window.onload = function() {
+            const audio = document.getElementById('bg-music');
+            // 设置正确的音乐路径
+            document.getElementById('bg-music-src').src = getPath('music/茉莉花.mp3');
+            audio.load();
+            
+            audio.play().then(() => {
+                document.getElementById('music-btn').textContent = "⏸️ 暂停《茉莉花》";
+                musicPlaying = true;
+            }).catch(e => {
+                console.log('需要用户交互才能播放音乐');
+            });
+        };
+        
+        // 播放童音解说
+        function playVoice(voiceFile) {
+            const voiceAudio = document.getElementById('voice-audio');
+            const bgMusic = document.getElementById('bg-music');
+            const originalVolume = bgMusic.volume;
+            
+            // 停止之前的语音
+            voiceAudio.pause();
+            voiceAudio.currentTime = 0;
+            
+            // 降低背景音乐
+            bgMusic.volume = 0.2;
+            
+            // 加载并播放语音
+            voiceAudio.src = getPath('voice/' + voiceFile);
+            voiceAudio.play().then(() => {
+                console.log('开始播放: ' + voiceFile);
+            }).catch(e => {
+                console.error('播放失败: ' + e.message);
+                bgMusic.volume = originalVolume;
+            });
+            
+            // 语音结束后恢复背景音乐
+            voiceAudio.onended = function() {
+                bgMusic.volume = originalVolume;
+            };
+            
+            voiceAudio.onerror = function() {
+                bgMusic.volume = originalVolume;
+            };
+        }
+        
+        // 停止语音
+        function stopVoice() {
+            const voiceAudio = document.getElementById('voice-audio');
+            const bgMusic = document.getElementById('bg-music');
+            voiceAudio.pause();
+            bgMusic.volume = 1.0;
+        }
+    </script>
+    
+    <div class="container">
+        <!-- 开始界面 -->
+        <div id="start-screen">
+            <!-- 装饰角花 -->
+            <span class="corner corner-tl">🌸</span>
+            <span class="corner corner-tr">🌸</span>
+            <span class="corner corner-bl">🌿</span>
+            <span class="corner corner-br">🌿</span>
+            
+            <h1>🏰 我的南京</h1>
+            <p class="subtitle">—— 云端导游小助手 ——</p>
+            
+            <div class="guide-emoji">🐣</div>
+            
+            <p class="welcome-text">
+                你好！我是导游小暖炉 🐣<br>
+                今天由我带你畅游金陵古城！
+            </p>
+            
+            <div class="weather" id="weather"></div>
+            
+            <div class="progress" id="progress">📍 已打卡：0 / 9 个景点</div>
+            
+            <div style="margin: 25px 0;">
+                <button id="music-btn" onclick="toggleMusic()">🎵 播放《茉莉花》</button>
+            </div>
+            
+            <button class="start-btn" onclick="showMap()">🗺️ 开始探索南京</button>
+        </div>
+        
+        <!-- 地图界面 -->
+        <div id="map-screen">
+            <div style="text-align:center;margin-bottom:15px;">
+                <button class="back-btn" onclick="showStart()">← 返回主页</button>
+            </div>
+            <div class="map-title">🗺️ 选择你想去的景点</div>
+            <div class="progress" id="map-progress" style="display:block;margin:0 auto 20px;">📍 已打卡：0 / 9 个景点</div>
+            <div class="spots-grid" id="spots-grid"></div>
+        </div>
+        
+        <!-- 景点详情 -->
+        <div id="spot-screen">
+            <div class="spot-detail">
+                <img class="spot-img" id="spot-img" src="">
+                <h2 class="spot-title" id="spot-title"></h2>
+                <div class="guide-box">
+                    <div class="guide-label">🐣 导游小暖炉说：</div>
+                    <div class="guide-text" id="guide-text"></div>
+                </div>
+                <div class="question-box">
+                    <div class="question" id="question"></div>
+                    <div class="options" id="options"></div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:25px;">
+                <button class="back-btn" onclick="showMap()">← 返回地图</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 奖章弹窗 -->
+    <div id="medal-overlay">
+        <div class="medal-box">
+            <div class="medal-emoji">🎖️</div>
+            <div class="medal-title">恭喜获得</div>
+            <div class="medal-text">「南京小达人」</div>
+            <div class="medal-desc">你已走遍南京9大景点！🎉</div>
+            <button onclick="closeMedal()">太棒了！</button>
+        </div>
+    </div>
+
+    <script>
+        // 景点数据
+        const spots = [
+            {name:"玄武湖",emoji:"🌸",desc:"玄武湖是南京最大的皇家园林！湖面波光粼粼，五洲岛风景如画。春天赏樱，夏天荷花，秋天看枫，冬天观雪，四季皆宜！",q:"玄武湖中有几个小岛？",opts:["A. 三个","B. 七个","C. 五个"],a:"C",img:"images/xuanwuhu.jpg"},
+            {name:"夫子庙",emoji:"🏮",desc:"夫子庙是南京最有名的文化街区！这里有孔子的故事，还有美味的秦淮小吃。夜晚灯火辉煌，画舫摇曳，真是太美了！",q:"夫子庙最有名的特色小吃是什么？",opts:["A. 秦淮八绝","B. 盐水鸭","C. 鸭血粉丝汤"],a:"A",img:"images/fuzimiao.jpg"},
+            {name:"中山陵",emoji:"🏛️",desc:"中山陵是伟大领袖孙中山先生的陵墓！392级台阶象征着当时的革命精神。登顶后，整个南京城尽收眼底，非常壮观！",q:"中山陵一共有多少级台阶？",opts:["A. 492级","B. 292级","C. 392级"],a:"C",img:"images/zhongshanling.jpg"},
+            {name:"莫愁湖",emoji:"🌺",desc:"莫愁湖有着美丽的传说！相传古代有一位叫莫愁的姑娘，湖水因此得名。园内胜棋楼、郁金堂等古建筑，非常有韵味！",q:"莫愁湖的名字来源于哪位姑娘？",opts:["A. 貂蝉","B. 西施","C. 莫愁"],a:"C",img:"images/mochouhu.jpg"},
+            {name:"南京长江大桥",emoji:"🌉",desc:"南京长江大桥是新中国第一座自行设计建造的双层式铁路、公路两用桥！它是南京的标志性建筑，被誉为'争气桥'！",q:"南京长江大桥被称为什么桥？",opts:["A. 平安桥","B. 争气桥","C. 致富桥"],a:"B",img:"images/dajiang.jpg"},
+            {name:"珍珠泉",emoji:"💧",desc:"珍珠泉因泉水冒泡像珍珠而得名！还有刺激的玻璃栈道和湖上竹筏。定山寺座落其中，是山水与人文的完美结合！",q:"珍珠泉泉水有什么特点？",opts:["A. 是热水","B. 会冒泡","C. 是甜的"],a:"B",img:"images/zhenzhuquan.jpg"},
+            {name:"八卦洲",emoji:"🌿",desc:"八卦洲是长江中的绿色宝岛！这里空气清新，是城市边的'绿肺'。可以骑自行车、露营、采摘，是周末游玩的好去处！",q:"八卦洲位于长江的哪个位置？",opts:["A. 江中","B. 上游","C. 下游"],a:"A",img:"images/baguazhou.jpg"},
+            {name:"栖霞山",emoji:"🍁",desc:"栖霞山是南京赏枫第一胜地！山上有千年古寺栖霞寺，秋天红叶如火如荼。乾隆皇帝曾五次登临这座'第一金陵明秀山'！",q:"栖霞山以什么季节的景色最著名？",opts:["A. 春天","B. 冬天","C. 秋天"],a:"C",img:"images/qixiashan.jpg"},
+            {name:"大报恩寺",emoji:"🛕",desc:"大报恩寺是中国最古老的佛教寺庙之一！遗址上的琉璃塔美轮美奂，夜间灯光秀璀璨夺目，诉说着千年佛教文化。",q:"大报恩寺的标志性建筑是什么？",opts:["A. 琉璃塔","B. 金塔","C. 银塔"],a:"A",img:"images/dabaoensi.jpg"},
+        ];
+        
+        let visited = new Set();
+        const weather = Math.random() > 0.5 ? "☀️ 晴天" : "🌧️ 雨天";
+        let musicPlaying = false;
+        
+        function init() {
+            document.getElementById('weather').textContent = "今日天气：" + weather;
+            if (weather.includes("雨")) {
+                document.getElementById('weather').innerHTML += '<span class="tip">☔ 记得带伞哦！</span>';
+            }
+            renderSpots();
+            
+            // 自动播放音乐
+            const audio = document.getElementById('bg-music');
+            document.getElementById('bg-music-src').src = getPath('music/茉莉花.mp3');
+            audio.load();
+            audio.play().then(() => {
+                musicPlaying = true;
+                document.getElementById('music-btn').textContent = "⏸️ 暂停《茉莉花》";
+            }).catch(e => {
+                console.log('需要用户交互才能播放音乐');
+            });
+        }
+        
+        function toggleMusic() {
+            const musicBtn = document.getElementById('music-btn');
+            const audio = document.getElementById('bg-music');
+            
+            if (!musicPlaying) {
+                audio.play().then(() => {
+                    musicPlaying = true;
+                    musicBtn.textContent = "⏸️ 暂停《茉莉花》";
+                }).catch(e => {
+                    alert("请点击页面任意位置后，再点击播放音乐");
+                });
+            } else {
+                audio.pause();
+                musicPlaying = false;
+                musicBtn.textContent = "🎵 播放《茉莉花》";
+            }
+        }
+        
+        function renderSpots() {
+            const grid = document.getElementById('spots-grid');
+            grid.innerHTML = spots.map((s, i) => `
+                <button class="spot-btn ${visited.has(s.name) ? 'visited' : ''}" onclick="showSpot(${i})">
+                    <div class="spot-emoji">${s.emoji}</div>
+                    <div class="spot-name">${s.name}</div>
+                </button>
+            `).join('');
+            document.getElementById('progress').textContent = "📍 已打卡：" + visited.size + " / 9 个景点";
+            document.getElementById('map-progress').textContent = "📍 已打卡：" + visited.size + " / 9 个景点";
+        }
+        
+        function showStart() {
+            // 停止语音
+            stopVoice();
+            
+            document.getElementById('start-screen').style.display = 'block';
+            document.getElementById('map-screen').style.display = 'none';
+            document.getElementById('spot-screen').style.display = 'none';
+        }
+        
+        function showMap() {
+            // 停止语音
+            stopVoice();
+            
+            // 尝试播放音乐
+            const audio = document.getElementById('bg-music');
+            audio.play().catch(e => console.log('音乐播放失败'));
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('map-screen').style.display = 'block';
+            document.getElementById('spot-screen').style.display = 'none';
+            renderSpots();
+        }
+        
+        // 景点名称到语音文件的映射
+        const voiceMap = {
+            "玄武湖": "xuanwuhu.mp3",
+            "夫子庙": "fuzimiao.mp3",
+            "中山陵": "zhongshanling.mp3",
+            "莫愁湖": "mochouhu.mp3",
+            "南京长江大桥": "dajiang.mp3",
+            "珍珠泉": "zhenzhuquan.mp3",
+            "八卦洲": "baguazhou.mp3",
+            "栖霞山": "qixiashan.mp3",
+            "大报恩寺": "dabaoensi.mp3"
+        };
+        
+        function showSpot(i) {
+            const s = spots[i];
+            document.getElementById('map-screen').style.display = 'none';
+            document.getElementById('spot-screen').style.display = 'block';
+            
+            document.getElementById('spot-img').src = getPath(s.img);
+            document.getElementById('spot-title').textContent = s.emoji + " " + s.name;
+            document.getElementById('guide-text').textContent = s.desc;
+            
+            // 添加重听按钮
+            const guideBox = document.querySelector('.guide-box');
+            // 移除旧的重听按钮（如果有）
+            const oldBtn = guideBox.querySelector('.replay-btn');
+            if (oldBtn) oldBtn.remove();
+            // 添加新的重听按钮
+            const replayBtn = document.createElement('button');
+            replayBtn.className = 'replay-btn';
+            replayBtn.textContent = '🔊 重听介绍';
+            replayBtn.onclick = function() { playVoice(voiceMap[s.name]); };
+            guideBox.appendChild(replayBtn);
+            document.getElementById('question').textContent = "❓ " + s.q;
+            
+            document.getElementById('options').innerHTML = s.opts.map(opt => 
+                '<button class="option" onclick="checkAnswer(\''+opt[0]+'\','+i+')">'+opt+'</button>'
+            ).join('');
+            
+            // 播放童音解说
+            playVoice(voiceMap[s.name]);
+        }
+        
+        function checkAnswer(letter, idx) {
+            const s = spots[idx];
+            if (letter === s.a) {
+                alert("🎉 回答正确！太棒了！");
+                if (!visited.has(s.name)) {
+                    visited.add(s.name);
+                    alert("📍 打卡成功！" + s.name + " 已加入你的南京地图！");
+                }
+                if (visited.size === 9) {
+                    document.getElementById('medal-overlay').style.display = 'flex';
+                } else {
+                    showMap();
+                }
+            } else {
+                alert("😅 再想想！正确答案是：" + s.a);
+            }
+        }
+        
+        function closeMedal() {
+            document.getElementById('medal-overlay').style.display = 'none';
+            showMap();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
